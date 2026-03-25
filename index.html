@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>📚 Multi-Subject ExamForge | Practice Hub</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f1f5fc 0%, #e9eef5 100%);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      padding: 2rem 1.5rem;
+      color: #0a1c2f;
+    }
+
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* header with subject selector */
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid rgba(59, 130, 246, 0.2);
+      padding-bottom: 1rem;
+    }
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #1E3C72, #2b4f8c);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .subject-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .subject-btn {
+      background: white;
+      border: 1px solid #cbd5e1;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.9rem;
+    }
+    .subject-btn.active {
+      background: #1e3a8a;
+      color: white;
+      border-color: #1e3a8a;
+      box-shadow: 0 2px 8px rgba(30,58,138,0.3);
+    }
+    .subject-btn:hover:not(.active) {
+      background: #f1f5f9;
+      border-color: #3b82f6;
+    }
+    .reset-btn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .reset-btn:hover {
+      background: #dc2626;
+      transform: scale(0.97);
+    }
+
+    /* stats bar */
+    .stats-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      background: white;
+      padding: 1rem 1.8rem;
+      border-radius: 60px;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .stat {
+      font-weight: 600;
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+    .stat-label {
+      color: #4b5563;
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+    .score-highlight {
+      background: #d9f0ec;
+      padding: 4px 12px;
+      border-radius: 32px;
+      color: #0f5e53;
+    }
+
+    .exam-dashboard {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+    .question-area {
+      flex: 2.5;
+      min-width: 280px;
+    }
+    .review-sidebar {
+      flex: 1.2;
+      min-width: 240px;
+      background: white;
+      border-radius: 32px;
+      padding: 1.2rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+      height: fit-content;
+      position: sticky;
+      top: 1rem;
+    }
+
+    .question-card {
+      background: white;
+      border-radius: 32px;
+      padding: 1.8rem;
+      box-shadow: 0 20px 30px -12px rgba(0,0,0,0.08);
+      margin-bottom: 1.5rem;
+    }
+    .q-num {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #3b82f6;
+      background: #eef4ff;
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 50px;
+      margin-bottom: 1rem;
+    }
+    .question-text {
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 1.8rem;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      margin-bottom: 2rem;
+    }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f9fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 60px;
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+    .option.selected {
+      background: #e0f2fe;
+      border-color: #0284c7;
+    }
+    .option input {
+      width: 18px;
+      height: 18px;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+    .option label {
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: #1e293b;
+      cursor: pointer;
+      flex: 1;
+    }
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    button {
+      background: #f1f5f9;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: #1e3a8a;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #1e40af;
+    }
+    .btn-outline {
+      border: 1px solid #cbd5e1;
+      background: white;
+    }
+    .submit-exam {
+      background: #0f5e3a;
+      color: white;
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      font-size: 1rem;
+    }
+    .submit-exam:hover {
+      background: #0b4a2e;
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+      gap: 8px;
+      margin: 15px 0;
+    }
+    .review-btn {
+      background: #f1f5f9;
+      text-align: center;
+      padding: 8px 0;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.1s;
+      border: 1px solid transparent;
+    }
+    .review-btn.answered {
+      background: #bbf7d0;
+      color: #166534;
+    }
+    .review-btn.current {
+      background: #3b82f6;
+      color: white;
+      box-shadow: 0 2px 8px rgba(59,130,246,0.4);
+    }
+    .review-btn.not-answered {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(5px);
+    }
+    .modal-card {
+      background: white;
+      max-width: 550px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 48px;
+      padding: 2rem;
+      text-align: center;
+    }
+    .close-modal {
+      background: #1f2937;
+      color: white;
+      padding: 10px 22px;
+      border-radius: 40px;
+      margin-top: 20px;
+    }
+    .score-circle {
+      background: #eef2ff;
+      width: 120px;
+      height: 120px;
+      border-radius: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 15px auto;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+    .feedback-detail {
+      margin-top: 15px;
+      background: #f9f9fb;
+      padding: 12px;
+      border-radius: 28px;
+      text-align: left;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    @media (max-width: 700px) {
+      body { padding: 1rem; }
+      .question-text { font-size: 1.1rem; }
+    }
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #5b6e8c;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container" id="examApp">
+  <div class="hero">
+    <h1>📚 ExamForge <span style="font-size:0.9rem;">Multi-Subject</span></h1>
+    <div class="subject-selector" id="subjectSelector"></div>
+    <button class="reset-btn" id="fullResetBtn">⟳ Reset Exam</button>
+  </div>
+  <div class="stats-panel" id="statsPanel"></div>
+  <div class="exam-dashboard">
+    <div class="question-area" id="questionArea"></div>
+    <div class="review-sidebar" id="reviewSidebar">
+      <div class="sidebar-title">📌 Question Navigator</div>
+      <div id="reviewButtonsGrid" class="review-grid"></div>
+      <hr style="margin:12px 0" />
+      <div style="font-size: 0.8rem;">✅ Answered &nbsp;| ❌ Unanswered &nbsp;| 🔵 Current</div>
+      <button id="submitExamBtn" class="submit-exam">🏁 Submit & View Score</button>
+    </div>
+  </div>
+  <footer>📖 5 subjects × 20 questions each — practice, track progress, review answers.</footer>
+</div>
+
+<script>
+  // ======================== SUBJECT DATABASES (20 questions each) ========================
+  const SUBJECTS = {
+    mathematics: {
+      name: "Mathematics",
+      questions: [
+        { text: "What is the value of π (pi) approximately?", options: ["3.14", "3.41", "3.12", "3.21"], correct: 0 },
+        { text: "Solve: 15 + 6 × 2 = ?", options: ["27", "42", "33", "21"], correct: 0 },
+        { text: "What is the square root of 144?", options: ["10", "12", "14", "16"], correct: 1 },
+        { text: "If x = 5, what is 3x² - 2x + 7?", options: ["72", "82", "62", "92"], correct: 0 },
+        { text: "What is 25% of 200?", options: ["25", "50", "75", "100"], correct: 1 },
+        { text: "What is the area of a circle with radius 7 cm? (π≈22/7)", options: ["154 cm²", "144 cm²", "164 cm²", "174 cm²"], correct: 0 },
+        { text: "Simplify: (2x + 3)(x - 4)", options: ["2x² -5x -12", "2x² +5x -12", "2x² -8x -12", "2x² +8x -12"], correct: 0 },
+        { text: "What is the value of 7! (7 factorial)?", options: ["5040", "720", "40320", "504"], correct: 0 },
+        { text: "If a triangle has angles 45°, 45°, and 90°, what type is it?", options: ["Equilateral", "Isosceles right", "Scalene", "Obtuse"], correct: 1 },
+        { text: "Solve for x: 2x + 5 = 13", options: ["4", "3", "5", "6"], correct: 0 },
+        { text: "What is the derivative of x³?", options: ["3x²", "x²", "3x", "2x²"], correct: 0 },
+        { text: "What is the probability of rolling a 6 on a fair die?", options: ["1/6", "1/2", "1/3", "1/4"], correct: 0 },
+        { text: "What is the sum of interior angles of a pentagon?", options: ["540°", "360°", "720°", "540°"], correct: 0 },
+        { text: "Simplify: √50", options: ["5√2", "2√5", "10√5", "5√10"], correct: 0 },
+        { text: "What is 2³ × 2⁴?", options: ["2⁷", "2¹²", "4⁷", "8⁷"], correct: 0 },
+        { text: "If a = 3, b = 4, what is a² + b²?", options: ["25", "7", "12", "5"], correct: 0 },
+        { text: "What is the slope of line y = 3x - 2?", options: ["3", "-2", "2", "-3"], correct: 0 },
+        { text: "What is the median of: 2,4,6,8,10?", options: ["6", "5", "8", "4"], correct: 0 },
+        { text: "Solve: 4x - 7 = 2x + 9", options: ["8", "7", "6", "5"], correct: 0 },
+        { text: "What is the volume of a cube with side 4 cm?", options: ["64 cm³", "16 cm³", "48 cm³", "32 cm³"], correct: 0 }
+      ]
+    },
+    chemistry: {
+      name: "Chemistry",
+      questions: [
+        { text: "What is the chemical symbol for Gold?", options: ["Au", "Ag", "Fe", "Pb"], correct: 0 },
+        { text: "What is the atomic number of Carbon?", options: ["6", "12", "14", "4"], correct: 0 },
+        { text: "What is the pH of pure water?", options: ["7", "0", "14", "5"], correct: 0 },
+        { text: "Which gas is most abundant in Earth's atmosphere?", options: ["Nitrogen", "Oxygen", "CO₂", "Argon"], correct: 0 },
+        { text: "What is H₂O commonly known as?", options: ["Water", "Hydrogen peroxide", "Ammonia", "Methane"], correct: 0 },
+        { text: "What is the formula for common salt?", options: ["NaCl", "KCl", "CaCl₂", "MgCl₂"], correct: 0 },
+        { text: "Which element has symbol 'O'?", options: ["Oxygen", "Gold", "Osmium", "Oganesson"], correct: 0 },
+        { text: "What is the hardest natural substance?", options: ["Diamond", "Graphite", "Iron", "Quartz"], correct: 0 },
+        { text: "What is the main gas in natural gas?", options: ["Methane", "Ethane", "Propane", "Butane"], correct: 0 },
+        { text: "What is the chemical formula of Sulfuric Acid?", options: ["H₂SO₄", "HCl", "HNO₃", "CH₃COOH"], correct: 0 },
+        { text: "What is the process of rusting called?", options: ["Oxidation", "Reduction", "Electrolysis", "Distillation"], correct: 0 },
+        { text: "Which metal is liquid at room temperature?", options: ["Mercury", "Gallium", "Cesium", "Bromine"], correct: 0 },
+        { text: "What is the atomic mass of Helium?", options: ["4", "2", "1", "8"], correct: 0 },
+        { text: "What is the symbol for Potassium?", options: ["K", "P", "Po", "Pt"], correct: 0 },
+        { text: "Which acid is found in lemon?", options: ["Citric acid", "Ascorbic acid", "Acetic acid", "Lactic acid"], correct: 0 },
+        { text: "What is the chemical name of baking soda?", options: ["Sodium bicarbonate", "Sodium carbonate", "Calcium carbonate", "Sodium chloride"], correct: 0 },
+        { text: "What is the formula of ammonia?", options: ["NH₃", "NH₄", "NO₂", "N₂H₄"], correct: 0 },
+        { text: "Which gas is known as laughing gas?", options: ["Nitrous oxide", "CO₂", "Oxygen", "Helium"], correct: 0 },
+        { text: "What is the periodic table group of Noble Gases?", options: ["18", "1", "2", "17"], correct: 0 },
+        { text: "What is the most electronegative element?", options: ["Fluorine", "Oxygen", "Chlorine", "Nitrogen"], correct: 0 }
+      ]
+    },
+    biology: {
+      name: "Biology",
+      questions: [
+        { text: "What is the basic unit of life?", options: ["Cell", "Atom", "Molecule", "Tissue"], correct: 0 },
+        { text: "Which organ pumps blood in human body?", options: ["Heart", "Brain", "Liver", "Lungs"], correct: 0 },
+        { text: "What is the powerhouse of the cell?", options: ["Mitochondria", "Nucleus", "Ribosome", "Golgi"], correct: 0 },
+        { text: "What is the largest organ in human body?", options: ["Skin", "Liver", "Heart", "Lungs"], correct: 0 },
+        { text: "Which gas do plants absorb during photosynthesis?", options: ["CO₂", "O₂", "N₂", "H₂"], correct: 0 },
+        { text: "What is the normal human body temperature in °C?", options: ["37", "36", "38", "39"], correct: 0 },
+        { text: "What is DNA?", options: ["Deoxyribonucleic acid", "Ribonucleic acid", "Protein", "Enzyme"], correct: 0 },
+        { text: "Which vitamin is produced by sunlight?", options: ["Vitamin D", "Vitamin C", "Vitamin B12", "Vitamin A"], correct: 0 },
+        { text: "What is the scientific name of humans?", options: ["Homo sapiens", "Homo erectus", "Pan troglodytes", "Australopithecus"], correct: 0 },
+        { text: "Which part of the brain controls balance?", options: ["Cerebellum", "Cerebrum", "Medulla", "Hypothalamus"], correct: 0 },
+        { text: "What is the function of red blood cells?", options: ["Carry oxygen", "Fight infection", "Clot blood", "Produce antibodies"], correct: 0 },
+        { text: "What is photosynthesis?", options: ["Food making process", "Respiration", "Digestion", "Excretion"], correct: 0 },
+        { text: "Which animal is known as 'ship of the desert'?", options: ["Camel", "Horse", "Elephant", "Donkey"], correct: 0 },
+        { text: "What is the largest bone in human body?", options: ["Femur", "Tibia", "Humerus", "Radius"], correct: 0 },
+        { text: "What is the study of plants called?", options: ["Botany", "Zoology", "Ecology", "Genetics"], correct: 0 },
+        { text: "Which blood group is universal donor?", options: ["O negative", "AB positive", "A positive", "B negative"], correct: 0 },
+        { text: "What is the function of the liver?", options: ["Detoxification", "Pumping blood", "Oxygen exchange", "Digestion only"], correct: 0 },
+        { text: "What is the smallest unit of DNA?", options: ["Nucleotide", "Gene", "Chromosome", "Codon"], correct: 0 },
+        { text: "Which disease is caused by mosquito bite?", options: ["Malaria", "Typhoid", "Cholera", "Tuberculosis"], correct: 0 },
+        { text: "What is the male reproductive organ in plants?", options: ["Stamen", "Pistil", "Ovule", "Sepal"], correct: 0 }
+      ]
+    },
+    physics: {
+      name: "Physics",
+      questions: [
+        { text: "What is the SI unit of force?", options: ["Newton", "Joule", "Watt", "Pascal"], correct: 0 },
+        { text: "What is the speed of light in vacuum?", options: ["3×10⁸ m/s", "3×10⁶ m/s", "3×10⁵ m/s", "3×10⁷ m/s"], correct: 0 },
+        { text: "What is the unit of electric current?", options: ["Ampere", "Volt", "Ohm", "Watt"], correct: 0 },
+        { text: "What is Newton's first law also called?", options: ["Inertia", "Action-Reaction", "Acceleration", "Gravity"], correct: 0 },
+        { text: "What is the acceleration due to gravity on Earth?", options: ["9.8 m/s²", "8.9 m/s²", "10 m/s²", "9.1 m/s²"], correct: 0 },
+        { text: "What is the formula for work?", options: ["Force × distance", "Mass × acceleration", "Force × time", "Power × time"], correct: 0 },
+        { text: "Which color has the longest wavelength?", options: ["Red", "Violet", "Blue", "Green"], correct: 0 },
+        { text: "What is the unit of resistance?", options: ["Ohm", "Volt", "Ampere", "Watt"], correct: 0 },
+        { text: "What is the law of conservation of energy?", options: ["Energy can't be created/destroyed", "Energy increases", "Energy decreases", "Energy is force"], correct: 0 },
+        { text: "What is the phenomenon of splitting light into colors?", options: ["Dispersion", "Refraction", "Reflection", "Diffraction"], correct: 0 },
+        { text: "What is the SI unit of power?", options: ["Watt", "Joule", "Newton", "Hertz"], correct: 0 },
+        { text: "What is the relation between voltage, current, resistance?", options: ["Ohm's law", "Faraday's law", "Coulomb's law", "Newton's law"], correct: 0 },
+        { text: "What is the boiling point of water in Kelvin?", options: ["373 K", "273 K", "373°C", "100 K"], correct: 0 },
+        { text: "What type of lens is used to correct myopia?", options: ["Concave", "Convex", "Cylindrical", "Bifocal"], correct: 0 },
+        { text: "What is the unit of frequency?", options: ["Hertz", "Second", "Meter", "Tesla"], correct: 0 },
+        { text: "What is the formula of kinetic energy?", options: ["½ mv²", "mgh", "ma", "mv"], correct: 0 },
+        { text: "Which particle has a negative charge?", options: ["Electron", "Proton", "Neutron", "Positron"], correct: 0 },
+        { text: "What is the law of reflection?", options: ["Angle i = angle r", "i + r = 90", "i > r", "i < r"], correct: 0 },
+        { text: "What is the source of solar energy?", options: ["Nuclear fusion", "Nuclear fission", "Combustion", "Chemical"], correct: 0 },
+        { text: "What is the SI unit of pressure?", options: ["Pascal", "Newton", "Joule", "Bar"], correct: 0 }
+      ]
+    },
+    aptitude: {
+      name: "Aptitude",
+      questions: [
+        { text: "If a train travels 60 km in 1 hour, how far in 2.5 hours?", options: ["150 km", "120 km", "180 km", "200 km"], correct: 0 },
+        { text: "What is 15% of 300?", options: ["45", "30", "60", "75"], correct: 0 },
+        { text: "A man buys a shirt for $40 and sells for $50. Profit %?", options: ["25%", "20%", "10%", "30%"], correct: 0 },
+        { text: "Complete: 2,4,8,16, ?", options: ["32", "24", "64", "30"], correct: 0 },
+        { text: "If 5 workers complete work in 10 days, how many days for 10 workers?", options: ["5 days", "10 days", "2 days", "20 days"], correct: 0 },
+        { text: "What is the next: 1, 4, 9, 16, ?", options: ["25", "20", "36", "24"], correct: 0 },
+        { text: "A car's value depreciates 10% yearly. After 1 year, $18000. Original?", options: ["$20000", "$19000", "$21000", "$19800"], correct: 0 },
+        { text: "If 3x = 27, x = ?", options: ["9", "3", "6", "12"], correct: 0 },
+        { text: "What is the average of 10,20,30?", options: ["20", "15", "25", "30"], correct: 0 },
+        { text: "A rectangle length 10cm, width 5cm, area?", options: ["50 cm²", "30 cm²", "15 cm²", "25 cm²"], correct: 0 },
+        { text: "If 8 men can build wall in 6 days, how many men for 4 days?", options: ["12", "10", "8", "14"], correct: 0 },
+        { text: "What is 20% of 50% of 200?", options: ["20", "10", "30", "40"], correct: 0 },
+        { text: "Find odd one: 3, 5, 7, 10", options: ["10", "3", "5", "7"], correct: 0 },
+        { text: "If today is Monday, what day after 10 days?", options: ["Thursday", "Wednesday", "Friday", "Tuesday"], correct: 0 },
+        { text: "Simple interest on $1000 at 5% for 2 years?", options: ["$100", "$50", "$200", "$150"], correct: 0 },
+        { text: "Which fraction is largest: 3/4, 2/3, 5/6, 1/2?", options: ["5/6", "3/4", "2/3", "1/2"], correct: 0 },
+        { text: "If 2x + 3 = 11, x = ?", options: ["4", "3", "5", "6"], correct: 0 },
+        { text: "A box has 5 red, 3 blue balls. Probability of red?", options: ["5/8", "3/8", "1/2", "5/3"], correct: 0 },
+        { text: "What is 50 × 0.5?", options: ["25", "100", "50", "2.5"], correct: 0 },
+        { text: "If a square side 6cm, perimeter?", options: ["24 cm", "36 cm", "12 cm", "18 cm"], correct: 0 }
+      ]
+    }
+  };
+
+  let currentSubject = "mathematics";
+  let currentQuestions = [];
+  let userAnswers = [];
+  let currentIndex = 0;
+  let examSubmitted = false;
+  let score = null;
+  let scoreDetails = [];
+
+  function loadSubject(subjectId) {
+    currentSubject = subjectId;
+    const subjectData = SUBJECTS[subjectId];
+    currentQuestions = subjectData.questions;
+    userAnswers = new Array(currentQuestions.length).fill(null);
+    currentIndex = 0;
+    examSubmitted = false;
+    score = null;
+    refreshAllUI();
+  }
+
+  function refreshAllUI() {
+    renderSubjectButtons();
+    renderStats();
+    if (examSubmitted) renderSubmittedLockedView();
+    else renderCurrentQuestion();
+    renderReviewGrid();
+  }
+
+  function renderSubjectButtons() {
+    const container = document.getElementById('subjectSelector');
+    container.innerHTML = Object.keys(SUBJECTS).map(key => 
+      `<button class="subject-btn ${currentSubject === key ? 'active' : ''}" data-subject="${key}">${SUBJECTS[key].name}</button>`
+    ).join('');
+    document.querySelectorAll('.subject-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        if (!examSubmitted) {
+          loadSubject(btn.dataset.subject);
+        } else {
+          alert("Please reset current exam before switching subjects.");
+        }
+      });
+    });
+  }
+
+  function renderStats() {
+    const answeredCount = userAnswers.filter(a => a !== null).length;
+    const total = currentQuestions.length;
+    if (examSubmitted && score !== null) {
+      document.getElementById('statsPanel').innerHTML = `
+        <div class="stat"><span class="stat-label">🎯 Final Score:</span><span class="stat-value">${score}/${total}</span> <span class="score-highlight">(${Math.round((score/total)*100)}%)</span></div>
+        <div class="stat"><span class="stat-label">📋 Answered:</span><span class="stat-value">${answeredCount}</span></div>
+        <div class="stat"><span class="stat-label">📘 Subject:</span><span class="stat-value">${SUBJECTS[currentSubject].name}</span></div>
+      `;
+    } else {
+      document.getElementById('statsPanel').innerHTML = `
+        <div class="stat"><span class="stat-label">📝 Answered:</span><span class="stat-value">${answeredCount}/${total}</span></div>
+        <div class="stat"><span class="stat-label">📌 Current:</span><span class="stat-value">Q${currentIndex+1}</span></div>
+        <div class="stat"><span class="stat-label">📘 ${SUBJECTS[currentSubject].name}</span></div>
+      `;
+    }
+  }
+
+  function renderCurrentQuestion() {
+    const q = currentQuestions[currentIndex];
+    const selectedIdx = userAnswers[currentIndex];
+    const optionsHtml = q.options.map((opt, idx) => {
+      const isSelected = (selectedIdx === idx);
+      return `
+        <div class="option ${isSelected ? 'selected' : ''}" data-opt-index="${idx}">
+          <input type="radio" name="questionOption" value="${idx}" id="opt_${idx}" ${isSelected ? 'checked' : ''}>
+          <label for="opt_${idx}">${escapeHtml(opt)}</label>
+        </div>
+      `;
+    }).join('');
+    const cardHtml = `
+      <div class="question-card">
+        <div class="q-num">${SUBJECTS[currentSubject].name} • Question ${currentIndex+1} of ${currentQuestions.length}</div>
+        <div class="question-text">${escapeHtml(q.text)}</div>
+        <div class="options" id="optionsContainer">${optionsHtml}</div>
+        <div class="nav-buttons">
+          <button id="prevQuestionBtn" class="btn-outline" ${currentIndex === 0 ? 'disabled style="opacity:0.5"' : ''}>◀ Previous</button>
+          <button id="nextQuestionBtn" class="btn-primary">Next ▶</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('questionArea').innerHTML = cardHtml;
+    document.querySelectorAll('input[name="questionOption"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        const val = parseInt(e.target.value);
+        if (!isNaN(val) && userAnswers[currentIndex] !== val) {
+          userAnswers[currentIndex] = val;
+          refreshAllUI();
+        }
+      });
+    });
+    document.querySelectorAll('.option').forEach(div => {
+      div.addEventListener('click', () => {
+        const radio = div.querySelector('input');
+        if (radio && !radio.checked) {
+          radio.checked = true;
+          radio.dispatchEvent(new Event('change'));
+        }
+      });
+    });
+    document.getElementById('prevQuestionBtn')?.addEventListener('click', () => { if(currentIndex > 0){ currentIndex--; refreshAllUI(); } });
+    document.getElementById('nextQuestionBtn')?.addEventListener('click', () => { if(currentIndex < currentQuestions.length-1){ currentIndex++; refreshAllUI(); } else showToast("Last question — ready to submit!"); });
+  }
+
+  function renderSubmittedLockedView() {
+    const q = currentQuestions[currentIndex];
+    const userChoice = userAnswers[currentIndex];
+    const optionsHtml = q.options.map((opt, idx) => {
+      let style = "";
+      let indicator = "";
+      if (idx === q.correct) { style = "background:#dcfce7; border-left:5px solid #15803d;"; indicator = " ✓ Correct"; }
+      if (userChoice === idx && idx !== q.correct) { style = "background:#ffe4e2; border-left:5px solid #b91c1c;"; indicator = " ✗ Your answer"; }
+      if (userChoice === idx && idx === q.correct) indicator = " ✓ Correct ✓";
+      return `<div style="display:flex; gap:12px; padding:10px 16px; margin:6px 0; border-radius:60px; ${style}; border:1px solid #e2e8f0;"><span>${String.fromCharCode(65+idx)}. ${escapeHtml(opt)}${indicator}</span></div>`;
+    }).join('');
+    const cardHtml = `
+      <div class="question-card">
+        <div class="q-num">Review • ${SUBJECTS[currentSubject].name} Q${currentIndex+1}</div>
+        <div class="question-text">${escapeHtml(q.text)}</div>
+        ${optionsHtml}
+        <div class="nav-buttons" style="margin-top:15px">
+          <button id="prevReviewBtn" class="btn-outline">◀ Prev</button>
+          <button id="nextReviewBtn" class="btn-primary">Next ▶</button>
+        </div>
+        <div style="margin-top:12px; background:#eef2ff; padding:8px; border-radius:28px;">💡 Correct: ${escapeHtml(q.options[q.correct])}</div>
+      </div>
+    `;
+    document.getElementById('questionArea').innerHTML = cardHtml;
+    document.getElementById('prevReviewBtn')?.addEventListener('click', () => { if(currentIndex > 0){ currentIndex--; renderSubmittedLockedView(); renderReviewGrid(); } });
+    document.getElementById('nextReviewBtn')?.addEventListener('click', () => { if(currentIndex < currentQuestions.length-1){ currentIndex++; renderSubmittedLockedView(); renderReviewGrid(); } });
+  }
+
+  function renderReviewGrid() {
+    const grid = document.getElementById('reviewButtonsGrid');
+    let html = '';
+    for (let i = 0; i < currentQuestions.length; i++) {
+      let cls = userAnswers[i] !== null ? 'answered' : 'not-answered';
+      if (currentIndex === i) cls += ' current';
+      html += `<div class="review-btn ${cls}" data-qidx="${i}">${i+1}</div>`;
+    }
+    grid.innerHTML = html;
+    document.querySelectorAll('.review-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const idx = parseInt(btn.dataset.qidx);
+        if (!isNaN(idx)) { currentIndex = idx; refreshAllUI(); }
+      });
+    });
+  }
+
+  function submitExam() {
+    if (examSubmitted) { showToast("Exam already submitted. Reset to retake."); return; }
+    let correct = 0;
+    const details = [];
+    for (let i = 0; i < currentQuestions.length; i++) {
+      const ans = userAnswers[i];
+      const isCor = (ans !== null && ans === currentQuestions[i].correct);
+      if (isCor) correct++;
+      details.push({ index: i, correct: isCor, selected: ans, correctIdx: currentQuestions[i].correct });
+    }
+    examSubmitted = true;
+    score = correct;
+    scoreDetails = details;
+    showResultModal(correct, details);
+    refreshAllUI();
+  }
+
+  function showResultModal(correct, details) {
+    const percent = Math.round((correct/currentQuestions.length)*100);
+    let wrongs = details.filter(d => !d.correct);
+    let modalHtml = `<div class="modal"><div class="modal-card"><h2>📊 ${SUBJECTS[currentSubject].name} Results</h2><div class="score-circle">${correct}/${currentQuestions.length}</div><h3>${percent}%</h3>`;
+    if(wrongs.length > 0){
+      modalHtml += `<div class="feedback-detail"><strong>🔍 Missed questions:</strong><ul>`;
+      wrongs.forEach(w => {
+        modalHtml += `<li><strong>Q${w.index+1}:</strong> ${escapeHtml(currentQuestions[w.index].text)}<br/>✔ ${escapeHtml(currentQuestions[w.index].options[currentQuestions[w.index].correct])}</li>`;
+      });
+      modalHtml += `</ul></div>`;
+    } else modalHtml += `<div class="feedback-detail"><strong>🏆 Perfect score! Excellent work!</strong></div>`;
+    modalHtml += `<button class="close-modal" id="closeModalBtn">Close & Review</button><button id="resetModalBtn" style="margin-left:10px;">⟳ Reset</button></div></div>`;
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    document.getElementById('closeModalBtn')?.addEventListener('click', () => document.querySelector('.modal')?.remove());
+    document.getElementById('resetModalBtn')?.addEventListener('click', () => { document.querySelector('.modal')?.remove(); fullReset(); });
+  }
+
+  function fullReset() {
+    userAnswers = new Array(currentQuestions.length).fill(null);
+    currentIndex = 0;
+    examSubmitted = false;
+    score = null;
+    refreshAllUI();
+    showToast("Exam reset! Start fresh.");
+  }
+
+  function showToast(msg) {
+    let t = document.getElementById('toastMsg');
+    if(!t){ t=document.createElement('div'); t.id='toastMsg'; t.style.position='fixed'; t.style.bottom='20px'; t.style.left='50%'; t.style.transform='translateX(-50%)'; t.style.background='#1e293b'; t.style.color='white'; t.style.padding='8px 20px'; t.style.borderRadius='40px'; t.style.zIndex='2000'; document.body.appendChild(t); }
+    t.textContent = msg; t.style.display='block'; setTimeout(()=>{ t.style.display='none'; }, 1800);
+  }
+
+  function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+  document.getElementById('fullResetBtn').addEventListener('click', fullReset);
+  document.getElementById('submitExamBtn').addEventListener('click', submitExam);
+  loadSubject("mathematics");
+</script>
+</body>
+</html>
